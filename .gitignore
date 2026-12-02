@@ -1,0 +1,8 @@
+# Credenciais locais do banco (nunca versionar)
+src/config/database.php
+
+# Arquivos gerados pelo sistema operacional e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
