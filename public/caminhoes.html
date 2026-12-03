@@ -1,0 +1,51 @@
+<!-- public/caminhoes.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caminhões | Oficina</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Controle de Manutenção e OS</h1>
+    <nav>
+      <a href="index.html">Pátio</a>
+      <a href="caminhoes.html">Caminhões</a>
+      <a href="ordens.html">Ordens de Serviço</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Cadastrar caminhão</h2>
+
+    <form id="form-caminhao">
+      <label>Placa <input type="text" name="placa" maxlength="8" required></label>
+      <label>Marca <input type="text" name="marca" maxlength="50" required></label>
+      <label>Modelo <input type="text" name="modelo" maxlength="80" required></label>
+      <label>Ano de fabricação <input type="number" name="ano_fabricacao" min="1950" max="2100"></label>
+      <label>Nome do cliente <input type="text" name="cliente_nome" maxlength="120" required></label>
+      <label>Telefone <input type="text" name="cliente_telefone" maxlength="20"></label>
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <p id="mensagem"></p>
+
+    <h2>Caminhões cadastrados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Placa</th>
+          <th>Marca</th>
+          <th>Modelo</th>
+          <th>Cliente</th>
+        </tr>
+      </thead>
+      <tbody id="lista-caminhoes"></tbody>
+    </table>
+  </main>
+
+  <script type="module" src="js/caminhoes.js"></script>
+</body>
+</html>
