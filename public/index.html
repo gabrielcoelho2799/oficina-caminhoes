@@ -1,0 +1,29 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oficina de Caminhões</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Controle de Manutenção e OS</h1>
+    <nav>
+      <a href="index.html">Pátio</a>
+      <a href="caminhoes.html">Caminhões</a>
+      <a href="ordens.html">Ordens de Serviço</a>
+    </nav>
+  </header>
+
+  <main>
+    <p id="status">Verificando conexão com o servidor...</p>
+    <button id="btn-testar">Testar API</button>
+    <pre id="resultado"></pre>
+  </main>
+
+  <!-- O script vai no final do body para o HTML carregar antes -->
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>
