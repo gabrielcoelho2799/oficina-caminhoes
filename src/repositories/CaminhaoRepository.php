@@ -38,4 +38,14 @@ class CaminhaoRepository
 
         return (int) $this->pdo->lastInsertId();
     }
+    
+    public function buscarPorId(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, placa FROM caminhoes WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->fetch() ?: null;
+    }
 }
+
+    

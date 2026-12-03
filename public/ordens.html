@@ -1,0 +1,64 @@
+<!-- public/ordens.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordens de Serviço | Oficina</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Controle de Manutenção e OS</h1>
+    <nav>
+      <a href="index.html">Pátio</a>
+      <a href="caminhoes.html">Caminhões</a>
+      <a href="ordens.html">Ordens de Serviço</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Abrir ordem de serviço</h2>
+
+    <form id="form-os">
+      <label>Caminhão
+        <select id="caminhao_id" name="caminhao_id" required></select>
+      </label>
+      <label>Quilometragem <input type="number" name="km_entrada" min="0"></label>
+      <label>Previsão de entrega <input type="date" name="data_previsao"></label>
+      <label>Relato do cliente <textarea name="relato_cliente" maxlength="2000"></textarea></label>
+
+      <fieldset>
+        <legend>Primeiro item</legend>
+        <label>Tipo
+          <select name="item_tipo" required>
+            <option value="servico">Serviço</option>
+            <option value="peca">Peça</option>
+          </select>
+        </label>
+        <label>Descrição <input type="text" name="item_descricao" maxlength="200" required></label>
+        <label>Quantidade <input type="number" name="item_quantidade" min="0.01" step="0.01" value="1" required></label>
+        <label>Valor unitário (R$) <input type="number" name="item_valor" min="0" step="0.01" required></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Quadro do pátio (Firebase)</legend>
+        <label>Box <input type="number" name="box" min="1" max="99" required></label>
+        <label>Prioridade
+          <select name="prioridade">
+            <option value="normal">Normal</option>
+            <option value="alta">Alta</option>
+            <option value="urgente">Urgente</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <button type="submit">Abrir OS</button>
+    </form>
+
+    <p id="mensagem"></p>
+  </main>
+
+  <script type="module" src="js/ordens.js"></script>
+</body>
+</html>

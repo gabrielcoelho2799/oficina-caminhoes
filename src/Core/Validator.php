@@ -66,4 +66,60 @@ class Validator
         $ano = filter_var($valor, FILTER_VALIDATE_INT);
         return $ano === false ? null : $ano;
     }
+
+        // Valida os dados de abertura de OS, incluindo a lista de itens.
+    public static function ordem(array $entrada): array
+    {
+        $erros = [];
+
+        if (filter_var($entrada['caminhao_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+            $erros[] = 'Selecione um caminhão válido.';
+        }
+
+        $km = $entrada['km_entrada'] ?? '';
+        if ($km !== '' && $km !== null && filter_var($km, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) === false) {
+            $erros[] = 'Quilometragem inválida.';
+        }
+
+        $previsao = $entrada['data_previsao'] ?? '';
+        if ($previsao !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $previsao)) {
+            $erros[] = 'Data de previsão inválida (use o formato AAAA-MM-DD).';
+        }
+
+        $itens = $entrada['itens'] ?? [];
+        if (!is_array($itens) || count($itens) === 0) {
+            $erros[] = 'Informe ao menos um item na OS.';
+            return $erros;
+        }
+
+        foreach ($itens as $indice => $item) {
+            $n = $indice + 1;
+
+            if (!is_array($item)) {
+                $erros[] = "Item {$n} inválido.";
+                continue;
+            }
+
+            if (!in_array($item['tipo'] ?? '', ['servico', 'peca'], true)) {
+                $erros[] = "Item {$n}: o tipo deve ser serviço ou peça.";
+            }
+
+            $descricao = is_string($item['descricao'] ?? null) ? trim($item['descricao']) : '';
+            if ($descricao === '' || mb_strlen($descricao) > 200) {
+                $erros[] = "Item {$n}: descrição obrigatória, com até 200 caracteres.";
+            }
+
+            $quantidade = filter_var($item['quantidade'] ?? null, FILTER_VALIDATE_FLOAT);
+            if ($quantidade === false || $quantidade <= 0) {
+                $erros[] = "Item {$n}: quantidade deve ser um número maior que zero.";
+            }
+
+            $valor = filter_var($item['valor_unitario'] ?? null, FILTER_VALIDATE_FLOAT);
+            if ($valor === false || $valor < 0) {
+                $erros[] = "Item {$n}: valor unitário não pode ser negativo.";
+            }
+        }
+
+        return $erros;
+    }
 }
