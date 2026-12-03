@@ -1,6 +1,4 @@
 // public/js/api.js
-// Único ponto de comunicação com os endpoints PHP.
-
 export async function apiRequest(endpoint, metodo = 'GET', dados = null) {
   const opcoes = {
     method: metodo,
@@ -13,13 +11,21 @@ export async function apiRequest(endpoint, metodo = 'GET', dados = null) {
 
   let resposta;
   try {
-    // Caminho relativo: funciona em localhost e na hospedagem
     resposta = await fetch(`api/${endpoint}`, opcoes);
   } catch (erroRede) {
     throw new Error('Não foi possível conectar ao servidor.');
   }
 
-  const corpo = await resposta.json();
+  const texto = await resposta.text();
+
+  let corpo;
+  try {
+    corpo = JSON.parse(texto);
+  } catch (erroJson) {
+    throw new Error(
+      `Resposta inválida (HTTP ${resposta.status}). Verifique se "${endpoint}" existe em public/api/.`
+    );
+  }
 
   if (!corpo.ok) {
     throw new Error(corpo.erro || 'Erro desconhecido.');

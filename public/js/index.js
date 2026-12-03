@@ -7,9 +7,9 @@ const resultado = document.getElementById('resultado');
 
 async function testarApi() {
   try {
-    const caminhoes = await apiRequest('teste.php');
+    const dados = await apiRequest('caminhoes.php');
     status.textContent = 'Conexão OK.';
-    resultado.textContent = JSON.stringify(caminhoes, null, 2);
+    resultado.textContent = JSON.stringify(dados, null, 2);
   } catch (erro) {
     status.textContent = erro.message;
   }
