@@ -17,10 +17,18 @@
     </nav>
   </header>
 
-  <main>
-    <p id="status">Verificando conexão com o servidor...</p>
-    <button id="btn-testar">Testar API</button>
-    <pre id="resultado"></pre>
+   <main>
+    <h2>Quadro do pátio</h2>
+    <p id="status-patio">Conectando ao quadro...</p>
+    <div id="quadro" class="quadro"></div>
+
+    <h2>Recados</h2>
+    <form id="form-recado">
+      <input type="text" name="autor" placeholder="Seu nome" maxlength="50" required>
+      <input type="text" name="texto" placeholder="Escreva um recado" maxlength="200" required>
+      <button type="submit">Enviar</button>
+    </form>
+    <ul id="lista-recados"></ul>
   </main>
 
   <!-- O script vai no final do body para o HTML carregar antes -->

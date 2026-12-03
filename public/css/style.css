@@ -28,3 +28,26 @@ pre {
   border: 1px solid #ccc;
   white-space: pre-wrap;
 }
+
+.quadro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-left: 4px solid #1f2937;
+  padding: 12px;
+}
+
+.card p {
+  margin: 6px 0 0;
+  color: #555;
+}
+
+#lista-recados {
+  padding-left: 20px;
+}
