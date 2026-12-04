@@ -4,7 +4,7 @@ import { getFirestore } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase
 import { getAuth } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
   const firebaseConfig = {
-    apiKey: "AIzaSyATHsg91xgbmU0kd_CnhCqvtdhQC6NrpfA",
+    apiKey: "SUA_CHAVE_API",
     authDomain: "oficina-caminhoes-82d96.firebaseapp.com",
     projectId: "oficina-caminhoes-82d96",
     storageBucket: "oficina-caminhoes-82d96.firebasestorage.app",
