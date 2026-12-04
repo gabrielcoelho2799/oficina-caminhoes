@@ -70,4 +70,4 @@ form.addEventListener('submit', async (evento) => {
   await carregarCaminhoes();
 });
 
-carregarCaminhoes();
+carregarCaminhoes(); 
