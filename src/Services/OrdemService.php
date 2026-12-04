@@ -79,4 +79,15 @@ class OrdemService
             'valor_total' => $total,
         ];
     }
+
+    public function listar(array $filtros): array
+    {
+        return $this->ordens->buscar([
+            'placa'       => strtoupper(str_replace(['-', ' '], '', $filtros['placa'] ?? '')),
+            'modelo'      => $filtros['modelo'] ?? '',
+            'status'      => $filtros['status'] ?? '',
+            'data_inicio' => $filtros['data_inicio'] ?? '',
+            'data_fim'    => $filtros['data_fim'] ?? '',
+        ]);
+    }
 }

@@ -38,6 +38,42 @@ class Validator
         return $erros;
     }
 
+    // Valida os filtros de consulta de OS.
+    public static function filtrosOrdem(array $filtros): array
+    {
+        $erros = [];
+
+        $status = $filtros['status'] ?? '';
+        $statusValidos = ['aberta', 'em_andamento', 'aguardando_peca', 'concluida', 'cancelada'];
+        if ($status !== '' && !in_array($status, $statusValidos, true)) {
+            $erros[] = 'Status inválido.';
+        }
+
+        if (mb_strlen($filtros['placa'] ?? '') > 8) {
+            $erros[] = 'Placa muito longa.';
+        }
+
+        if (mb_strlen($filtros['modelo'] ?? '') > 80) {
+            $erros[] = 'Modelo muito longo.';
+        }
+
+        foreach (['data_inicio' => 'início', 'data_fim' => 'fim'] as $campo => $rotulo) {
+            $valor = $filtros[$campo] ?? '';
+            if ($valor !== '' && !self::dataValida($valor)) {
+                $erros[] = "Data de {$rotulo} inválida (use AAAA-MM-DD).";
+            }
+        }
+
+        return $erros;
+    }
+
+    private static function dataValida(string $data): bool
+    {
+        $objeto = DateTime::createFromFormat('Y-m-d', $data);
+        // O format() confere se a data não foi ajustada pelo PHP (ex.: 2026-02-31)
+        return $objeto !== false && $objeto->format('Y-m-d') === $data;
+    }
+
     // Padroniza os dados: remove espaços, deixa a placa em maiúsculas e sem traço.
     public static function normalizar(array $entrada): array
     {

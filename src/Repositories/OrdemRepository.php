@@ -85,4 +85,51 @@ class OrdemRepository
             ':detalhes' => json_encode($detalhes, JSON_UNESCAPED_UNICODE),
         ]);
     }
+
+        // Monta o WHERE só com os filtros preenchidos. Todos os valores vão como parâmetros.
+    public function buscar(array $filtros): array
+    {
+        $condicoes = [];
+        $params = [];
+
+        if ($filtros['placa'] !== '') {
+            $condicoes[] = 'c.placa LIKE :placa';
+            $params[':placa'] = '%' . addcslashes($filtros['placa'], '%_\\') . '%';
+        }
+
+        if ($filtros['modelo'] !== '') {
+            $condicoes[] = 'c.modelo LIKE :modelo';
+            $params[':modelo'] = '%' . addcslashes($filtros['modelo'], '%_\\') . '%';
+        }
+
+        if ($filtros['status'] !== '') {
+            $condicoes[] = 'o.status = :status';
+            $params[':status'] = $filtros['status'];
+        }
+
+        if ($filtros['data_inicio'] !== '') {
+            $condicoes[] = 'o.data_abertura >= :data_inicio';
+            $params[':data_inicio'] = $filtros['data_inicio'] . ' 00:00:00';
+        }
+
+        if ($filtros['data_fim'] !== '') {
+            $condicoes[] = 'o.data_abertura <= :data_fim';
+            $params[':data_fim'] = $filtros['data_fim'] . ' 23:59:59';
+        }
+
+        $where = $condicoes ? 'WHERE ' . implode(' AND ', $condicoes) : '';
+
+        $sql = "SELECT o.id, o.numero, o.status, o.data_abertura, o.valor_total,
+                       c.placa, c.marca, c.modelo, c.cliente_nome
+                FROM ordens_servico o
+                INNER JOIN caminhoes c ON c.id = o.caminhao_id
+                {$where}
+                ORDER BY o.data_abertura DESC
+                LIMIT 100";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
 }

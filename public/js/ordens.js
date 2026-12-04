@@ -5,9 +5,28 @@ import { iniciarSessaoFirebase, atualizarPatio } from './patio.js';
 const form = document.getElementById('form-os');
 const selectCaminhao = document.getElementById('caminhao_id');
 const mensagem = document.getElementById('mensagem');
+const formFiltros = document.getElementById('form-filtros');
+const listaOrdens = document.getElementById('lista-ordens');
+const btnLimpar = document.getElementById('btn-limpar');
+
+const ROTULOS_STATUS = {
+  aberta: 'Aberta',
+  em_andamento: 'Em andamento',
+  aguardando_peca: 'Aguardando peça',
+  concluida: 'Concluída',
+  cancelada: 'Cancelada',
+};
+
+// Só executa a função quando o usuário para de digitar por "atraso" milissegundos
+function debounce(funcao, atraso) {
+  let temporizador;
+  return (...args) => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => funcao(...args), atraso);
+  };
+}
 
 async function carregarCaminhoes() {
-  // Limpa o select antes de preencher, para não duplicar opções
   selectCaminhao.replaceChildren(new Option('Selecione um caminhão', ''));
 
   try {
@@ -22,6 +41,57 @@ async function carregarCaminhoes() {
     }
   } catch (erro) {
     mensagem.textContent = erro.message;
+  }
+}
+
+async function buscarOrdens() {
+  // FormData lê os filtros; URLSearchParams converte em "placa=ABC&status=aberta"
+  const parametros = new URLSearchParams(new FormData(formFiltros));
+
+  try {
+    const ordens = await apiRequest(`ordens.php?${parametros.toString()}`);
+    renderizarOrdens(ordens);
+  } catch (erro) {
+    mensagem.textContent = erro.message;
+  }
+}
+
+function renderizarOrdens(ordens) {
+  listaOrdens.replaceChildren();
+
+  if (ordens.length === 0) {
+    const linha = document.createElement('tr');
+    const celula = document.createElement('td');
+    celula.colSpan = 7;
+    celula.textContent = 'Nenhuma OS encontrada.';
+    linha.appendChild(celula);
+    listaOrdens.appendChild(linha);
+    return;
+  }
+
+  for (const ordem of ordens) {
+    const linha = document.createElement('tr');
+
+    // "2026-12-04 15:00:00" vira "04/12/2026"
+    const data = ordem.data_abertura.slice(0, 10).split('-').reverse().join('/');
+
+    const valores = [
+      ordem.numero,
+      ordem.placa,
+      `${ordem.marca} ${ordem.modelo}`,
+      ordem.cliente_nome,
+      ROTULOS_STATUS[ordem.status] ?? ordem.status,
+      data,
+      `R$ ${Number(ordem.valor_total).toFixed(2)}`,
+    ];
+
+    for (const valor of valores) {
+      const celula = document.createElement('td');
+      celula.textContent = valor;
+      linha.appendChild(celula);
+    }
+
+    listaOrdens.appendChild(linha);
   }
 }
 
@@ -68,6 +138,16 @@ form.addEventListener('submit', async (evento) => {
 
   form.reset();
   await carregarCaminhoes();
+  await buscarOrdens();
 });
 
-carregarCaminhoes(); 
+// Qualquer mudança nos filtros dispara a busca, com espera de 300 ms
+formFiltros.addEventListener('input', debounce(buscarOrdens, 300));
+
+btnLimpar.addEventListener('click', () => {
+  formFiltros.reset();
+  buscarOrdens();
+});
+
+carregarCaminhoes();
+buscarOrdens();

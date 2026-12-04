@@ -55,8 +55,39 @@
 
       <button type="submit">Abrir OS</button>
     </form>
-
     <p id="mensagem"></p>
+
+    <h2>Ordens de serviço</h2>
+    <form id="form-filtros">
+      <input type="text" name="placa" placeholder="Placa" maxlength="8">
+      <input type="text" name="modelo" placeholder="Modelo" maxlength="80">
+      <select name="status">
+        <option value="">Todos os status</option>
+        <option value="aberta">Aberta</option>
+        <option value="em_andamento">Em andamento</option>
+        <option value="aguardando_peca">Aguardando peça</option>
+        <option value="concluida">Concluída</option>
+        <option value="cancelada">Cancelada</option>
+      </select>
+      <label>De <input type="date" name="data_inicio"></label>
+      <label>Até <input type="date" name="data_fim"></label>
+      <button type="button" id="btn-limpar">Limpar filtros</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>OS</th>
+          <th>Placa</th>
+          <th>Caminhão</th>
+          <th>Cliente</th>
+          <th>Status</th>
+          <th>Abertura</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="lista-ordens"></tbody>
+    </table>
   </main>
 
   <script type="module" src="js/ordens.js"></script>
