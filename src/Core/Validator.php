@@ -4,6 +4,8 @@
 
 class Validator
 {
+    // ---------- Caminhões ----------
+
     // Retorna uma lista de mensagens de erro. Lista vazia = dados válidos.
     public static function caminhao(array $entrada): array
     {
@@ -38,42 +40,6 @@ class Validator
         return $erros;
     }
 
-    // Valida os filtros de consulta de OS.
-    public static function filtrosOrdem(array $filtros): array
-    {
-        $erros = [];
-
-        $status = $filtros['status'] ?? '';
-        $statusValidos = ['aberta', 'em_andamento', 'aguardando_peca', 'concluida', 'cancelada'];
-        if ($status !== '' && !in_array($status, $statusValidos, true)) {
-            $erros[] = 'Status inválido.';
-        }
-
-        if (mb_strlen($filtros['placa'] ?? '') > 8) {
-            $erros[] = 'Placa muito longa.';
-        }
-
-        if (mb_strlen($filtros['modelo'] ?? '') > 80) {
-            $erros[] = 'Modelo muito longo.';
-        }
-
-        foreach (['data_inicio' => 'início', 'data_fim' => 'fim'] as $campo => $rotulo) {
-            $valor = $filtros[$campo] ?? '';
-            if ($valor !== '' && !self::dataValida($valor)) {
-                $erros[] = "Data de {$rotulo} inválida (use AAAA-MM-DD).";
-            }
-        }
-
-        return $erros;
-    }
-
-    private static function dataValida(string $data): bool
-    {
-        $objeto = DateTime::createFromFormat('Y-m-d', $data);
-        // O format() confere se a data não foi ajustada pelo PHP (ex.: 2026-02-31)
-        return $objeto !== false && $objeto->format('Y-m-d') === $data;
-    }
-
     // Padroniza os dados: remove espaços, deixa a placa em maiúsculas e sem traço.
     public static function normalizar(array $entrada): array
     {
@@ -87,23 +53,9 @@ class Validator
         ];
     }
 
-    private static function texto(array $entrada, string $campo): string
-    {
-        $valor = $entrada[$campo] ?? '';
-        return is_string($valor) ? trim($valor) : '';
-    }
+    // ---------- Ordens de serviço ----------
 
-    private static function anoOuNulo(array $entrada): ?int
-    {
-        $valor = $entrada['ano_fabricacao'] ?? '';
-        if ($valor === '' || $valor === null) {
-            return null;
-        }
-        $ano = filter_var($valor, FILTER_VALIDATE_INT);
-        return $ano === false ? null : $ano;
-    }
-
-        // Valida os dados de abertura de OS, incluindo a lista de itens.
+    // Valida os dados de abertura de OS, incluindo a lista de itens.
     public static function ordem(array $entrada): array
     {
         $erros = [];
@@ -122,10 +74,18 @@ class Validator
             $erros[] = 'Data de previsão inválida (use o formato AAAA-MM-DD).';
         }
 
-        $itens = $entrada['itens'] ?? [];
+        $erros = array_merge($erros, self::itens($entrada['itens'] ?? []));
+
+        return $erros;
+    }
+
+    // Valida somente a lista de itens. Usado na abertura e na edição de OS.
+    public static function itens($itens): array
+    {
+        $erros = [];
+
         if (!is_array($itens) || count($itens) === 0) {
-            $erros[] = 'Informe ao menos um item na OS.';
-            return $erros;
+            return ['Informe ao menos um item na OS.'];
         }
 
         foreach ($itens as $indice => $item) {
@@ -157,5 +117,59 @@ class Validator
         }
 
         return $erros;
+    }
+
+    // Valida os filtros de consulta de OS. Todos são opcionais.
+    public static function filtrosOrdem(array $filtros): array
+    {
+        $erros = [];
+
+        $status = $filtros['status'] ?? '';
+        $statusValidos = ['aberta', 'em_andamento', 'aguardando_peca', 'concluida', 'cancelada'];
+        if ($status !== '' && !in_array($status, $statusValidos, true)) {
+            $erros[] = 'Status inválido.';
+        }
+
+        if (mb_strlen($filtros['placa'] ?? '') > 8) {
+            $erros[] = 'Placa muito longa.';
+        }
+
+        if (mb_strlen($filtros['modelo'] ?? '') > 80) {
+            $erros[] = 'Modelo muito longo.';
+        }
+
+        foreach (['data_inicio' => 'início', 'data_fim' => 'fim'] as $campo => $rotulo) {
+            $valor = $filtros[$campo] ?? '';
+            if ($valor !== '' && !self::dataValida($valor)) {
+                $erros[] = "Data de {$rotulo} inválida (use AAAA-MM-DD).";
+            }
+        }
+
+        return $erros;
+    }
+
+    // ---------- Auxiliares (privados) ----------
+
+    private static function dataValida(string $data): bool
+    {
+        $objeto = DateTime::createFromFormat('Y-m-d', $data);
+        // O format() confere se a data não foi ajustada pelo PHP (ex.: 2026-02-31)
+        return $objeto !== false && $objeto->format('Y-m-d') === $data;
+    }
+
+    private static function texto(array $entrada, string $campo): string
+    {
+        $valor = $entrada[$campo] ?? '';
+        return is_string($valor) ? trim($valor) : '';
+    }
+
+    private static function anoOuNulo(array $entrada): ?int
+    {
+        $valor = $entrada['ano_fabricacao'] ?? '';
+        if ($valor === '' || $valor === null) {
+            return null;
+        }
+        $ano = filter_var($valor, FILTER_VALIDATE_INT);
+        return $ano === false ? null : $ano;
     }
 }

@@ -119,8 +119,8 @@ class OrdemRepository
 
         $where = $condicoes ? 'WHERE ' . implode(' AND ', $condicoes) : '';
 
-        $sql = "SELECT o.id, o.numero, o.status, o.data_abertura, o.valor_total,
-                       c.placa, c.marca, c.modelo, c.cliente_nome
+        $sql = "SELECT o.id, o.numero, o.status, o.data_abertura, o.valor_total, o.versao,
+                c.placa, c.marca, c.modelo, c.cliente_nome
                 FROM ordens_servico o
                 INNER JOIN caminhoes c ON c.id = o.caminhao_id
                 {$where}
@@ -131,5 +131,82 @@ class OrdemRepository
         $stmt->execute($params);
 
         return $stmt->fetchAll();
+    }
+
+        // Busca uma OS pelo número, com o campo de versão, para o cliente poder devolvê-lo na alteração
+    public function buscarPorNumero(string $numero): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT o.id, o.numero, o.caminhao_id, o.status, o.km_entrada, o.relato_cliente,
+                    o.data_previsao, o.data_conclusao, o.valor_total, o.versao,
+                    c.placa, c.marca, c.modelo, c.cliente_nome
+             FROM ordens_servico o
+             INNER JOIN caminhoes c ON c.id = o.caminhao_id
+             WHERE o.numero = :numero'
+        );
+        $stmt->execute([':numero' => $numero]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    // Lista os itens de uma OS, na ordem em que foram cadastrados
+    public function buscarItens(int $osId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, tipo, descricao, quantidade, valor_unitario, subtotal
+             FROM itens_os
+             WHERE os_id = :os_id
+             ORDER BY id'
+        );
+        $stmt->execute([':os_id' => $osId]);
+
+        return $stmt->fetchAll();
+    }
+    // Atualiza campos da OS somente se a versão no banco ainda for a que o cliente leu.
+    // Retorna true se gravou, false se a versão mudou (conflito).
+    public function atualizarSeVersaoIgual(int $id, array $campos, int $versaoLida): bool
+    {
+        // Lista branca: só estas colunas podem ser alteradas. Nunca montamos SQL com nomes vindos do cliente.
+        $permitidos = ['status', 'km_entrada', 'relato_cliente', 'data_previsao', 'data_conclusao', 'valor_total'];
+
+        $sets = [];
+        $params = [':id' => $id, ':versao_lida' => $versaoLida];
+
+        foreach ($campos as $coluna => $valor) {
+            if (!in_array($coluna, $permitidos, true)) {
+                throw new InvalidArgumentException("Campo não permitido: {$coluna}");
+            }
+            $sets[] = "{$coluna} = :{$coluna}";
+            $params[":{$coluna}"] = $valor;
+        }
+
+        // Sempre incrementa a versão, mesmo que só um campo mude
+        $sets[] = 'versao = versao + 1';
+
+        $sql = 'UPDATE ordens_servico SET ' . implode(', ', $sets) . '
+                WHERE id = :id AND versao = :versao_lida';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    // Remove os itens antigos de uma OS (usado na edição completa dos itens)
+    public function excluirItens(int $osId): void
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM itens_os WHERE os_id = :os_id');
+        $stmt->execute([':os_id' => $osId]);
+    }
+
+    // Exclui a OS somente se a versão ainda for a lida. Os itens saem junto pelo ON DELETE CASCADE.
+    public function excluirSeVersaoIgual(int $id, int $versaoLida): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM ordens_servico WHERE id = :id AND versao = :versao_lida'
+        );
+        $stmt->execute([':id' => $id, ':versao_lida' => $versaoLida]);
+
+        return $stmt->rowCount() === 1;
     }
 }

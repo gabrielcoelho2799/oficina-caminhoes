@@ -1,4 +1,6 @@
 // public/js/api.js
+// Único ponto de comunicação com os endpoints PHP.
+
 export async function apiRequest(endpoint, metodo = 'GET', dados = null) {
   const opcoes = {
     method: metodo,
@@ -28,7 +30,9 @@ export async function apiRequest(endpoint, metodo = 'GET', dados = null) {
   }
 
   if (!corpo.ok) {
-    throw new Error(corpo.erro || 'Erro desconhecido.');
+    const erro = new Error(corpo.erro || 'Erro desconhecido.');
+    erro.status = resposta.status; // permite à tela distinguir 409, 422 etc.
+    throw erro;
   }
 
   return corpo.dados;
