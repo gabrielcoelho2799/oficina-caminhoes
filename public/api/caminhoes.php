@@ -1,11 +1,13 @@
 <?php
 // public/api/caminhoes.php
+require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Core/Database.php';
 require_once __DIR__ . '/../../src/Core/Response.php';
 require_once __DIR__ . '/../../src/Core/Validator.php';
 require_once __DIR__ . '/../../src/Repositories/CaminhaoRepository.php';
 
 try {
+    Auth::exigirLogin();
     $repo = new CaminhaoRepository();
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {

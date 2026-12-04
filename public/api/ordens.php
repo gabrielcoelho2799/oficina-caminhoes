@@ -1,5 +1,6 @@
 <?php
 // public/api/ordens.php
+require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Core/Database.php';
 require_once __DIR__ . '/../../src/Core/Response.php';
 require_once __DIR__ . '/../../src/Core/Validator.php';
@@ -32,6 +33,7 @@ function identificarOS(array $entrada): array
 }
 
 try {
+    Auth::exigirLogin();
     $metodo = $_SERVER['REQUEST_METHOD'];
 
     // GET: lista as OS, com filtros opcionais na URL
