@@ -51,3 +51,8 @@ pre {
 #lista-recados {
   padding-left: 20px;
 }
+
+body.perfil-mecanico .so-recepcao,
+body.perfil-recepcao .so-mecanico {
+  display: none;
+}

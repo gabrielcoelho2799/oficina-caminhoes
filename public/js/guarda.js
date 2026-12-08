@@ -11,6 +11,7 @@ export async function protegerPagina() {
     return null;
   }
 
+  document.body.classList.add(`perfil-${usuario.perfil}`);
   adicionarBotaoSair();
   return usuario;
 }

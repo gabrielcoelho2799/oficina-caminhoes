@@ -12,7 +12,7 @@ class Auth
                 'lifetime' => 0,
                 'path'     => '/',
                 'httponly' => true,                       // o JavaScript não consegue ler o cookie
-                'samesite' => 'Strict',                   // outros sites não recebem o cookie
+                'samesite' => 'Lax',                      // envia o cookie em navegações normais entre páginas do site
                 'secure'   => !empty($_SERVER['HTTPS']),  // true quando o site estiver em HTTPS
             ]);
             session_start();
