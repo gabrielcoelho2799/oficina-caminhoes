@@ -1,5 +1,6 @@
 <?php
 // public/api/ordens.php
+
 require_once __DIR__ . '/../../src/Core/Database.php';
 require_once __DIR__ . '/../../src/Core/Response.php';
 require_once __DIR__ . '/../../src/Core/Validator.php';
@@ -8,6 +9,7 @@ require_once __DIR__ . '/../../src/Core/ConflitoException.php';
 require_once __DIR__ . '/../../src/Repositories/CaminhaoRepository.php';
 require_once __DIR__ . '/../../src/Repositories/OrdemRepository.php';
 require_once __DIR__ . '/../../src/Services/OrdemService.php';
+
 
 // Lê o corpo JSON. Usado em POST, PUT e DELETE.
 function lerCorpo(): array

@@ -1,4 +1,5 @@
 // public/js/ordens.js
+import { protegerPagina } from './guarda.js';
 import { apiRequest } from './api.js';
 import { iniciarSessaoFirebase, atualizarPatio, removerDoPatio } from './patio.js';
 
@@ -279,5 +280,9 @@ btnLimpar.addEventListener('click', () => {
   buscarOrdens();
 });
 
-carregarCaminhoes();
-buscarOrdens();
+protegerPagina().then((usuario) => {
+  if (usuario) {
+    carregarCaminhoes();
+    buscarOrdens();
+  }
+});
