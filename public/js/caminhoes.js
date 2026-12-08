@@ -1,4 +1,5 @@
 // public/js/caminhoes.js
+import { protegerPagina } from './guarda.js';
 import { apiRequest } from './api.js';
 
 const form = document.getElementById('form-caminhao');
@@ -46,4 +47,9 @@ form.addEventListener('submit', async (evento) => {
   }
 });
 
-carregarLista();
+// Só carrega a lista depois de confirmar o login
+protegerPagina().then((usuario) => {
+  if (usuario) {
+    carregarLista();
+  }
+});

@@ -1,4 +1,5 @@
 // public/js/index.js
+import { protegerPagina } from './guarda.js';
 import { iniciarSessaoFirebase, ouvirPatio, ouvirRecados, enviarRecado } from './patio.js';
 
 const statusPatio = document.getElementById('status-patio');
@@ -62,4 +63,8 @@ formRecado.addEventListener('submit', async (evento) => {
   }
 });
 
-iniciar();
+protegerPagina().then((usuario) => {
+  if (usuario) {
+    iniciar();
+  }
+});
