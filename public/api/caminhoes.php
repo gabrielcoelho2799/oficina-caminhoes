@@ -1,22 +1,25 @@
 <?php
 // public/api/caminhoes.php
-require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Core/Database.php';
 require_once __DIR__ . '/../../src/Core/Response.php';
 require_once __DIR__ . '/../../src/Core/Validator.php';
+require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Repositories/CaminhaoRepository.php';
 
 try {
-    Auth::exigirLogin();
     $repo = new CaminhaoRepository();
 
+    // GET: consulta. Qualquer usuário logado.
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        Auth::exigirLogin();
         Response::sucesso($repo->listar());
     }
 
+    // POST: cadastro. Só a recepção.
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $entrada = json_decode(file_get_contents('php://input'), true);
+        Auth::exigirPerfil('recepcao');
 
+        $entrada = json_decode(file_get_contents('php://input'), true);
         if (!is_array($entrada)) {
             Response::erro('Corpo da requisição inválido. Envie JSON.', 400);
         }
@@ -31,7 +34,7 @@ try {
         try {
             $id = $repo->criar($dados);
         } catch (PDOException $e) {
-            // 1062 = chave duplicada (placa já cadastrada)
+            // 1062 = placa já cadastrada
             if (($e->errorInfo[1] ?? null) === 1062) {
                 Response::erro('Já existe um caminhão cadastrado com esta placa.', 409);
             }

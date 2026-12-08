@@ -1,9 +1,9 @@
 <?php
 // public/api/ordens.php
-require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Core/Database.php';
 require_once __DIR__ . '/../../src/Core/Response.php';
 require_once __DIR__ . '/../../src/Core/Validator.php';
+require_once __DIR__ . '/../../src/Core/Auth.php';
 require_once __DIR__ . '/../../src/Core/ConflitoException.php';
 require_once __DIR__ . '/../../src/Repositories/CaminhaoRepository.php';
 require_once __DIR__ . '/../../src/Repositories/OrdemRepository.php';
@@ -33,11 +33,12 @@ function identificarOS(array $entrada): array
 }
 
 try {
-    Auth::exigirLogin();
     $metodo = $_SERVER['REQUEST_METHOD'];
 
-    // GET: lista as OS, com filtros opcionais na URL
+    // GET: consulta. Qualquer usuário logado.
     if ($metodo === 'GET') {
+        Auth::exigirLogin();
+
         $filtros = array_map(fn($valor) => is_string($valor) ? trim($valor) : '', $_GET);
 
         $erros = Validator::filtrosOrdem($filtros);
@@ -49,8 +50,10 @@ try {
         Response::sucesso($service->listar($filtros));
     }
 
-    // POST: abre uma nova OS
+    // POST: abre OS. Só a recepção.
     if ($metodo === 'POST') {
+        Auth::exigirPerfil('recepcao');
+
         $entrada = lerCorpo();
 
         $erros = Validator::ordem($entrada);
@@ -62,8 +65,10 @@ try {
         Response::sucesso($service->abrir($entrada), 201);
     }
 
-    // PUT: altera o status ou substitui os itens de uma OS
+    // PUT: altera status ou itens. Só o mecânico.
     if ($metodo === 'PUT') {
+        Auth::exigirPerfil('mecanico');
+
         $entrada = lerCorpo();
         [$numero, $versao] = identificarOS($entrada);
 
@@ -90,8 +95,10 @@ try {
         Response::erro('Ação inválida. Use "status" ou "itens".', 422);
     }
 
-    // DELETE: exclui uma OS (somente abertas ou canceladas)
+    // DELETE: exclui OS abertas ou canceladas. Só a recepção.
     if ($metodo === 'DELETE') {
+        Auth::exigirPerfil('recepcao');
+
         $entrada = lerCorpo();
         [$numero, $versao] = identificarOS($entrada);
 
@@ -103,10 +110,8 @@ try {
 
     Response::erro('Método não permitido.', 405);
 } catch (ConflitoException $e) {
-    // 409: a OS foi alterada por outra pessoa após a leitura
     Response::erro($e->getMessage(), 409);
 } catch (InvalidArgumentException $e) {
-    // 422: a requisição viola uma regra de negócio
     Response::erro($e->getMessage(), 422);
 } catch (PDOException $e) {
     Response::erro('Falha ao acessar o banco de dados.', 500);
